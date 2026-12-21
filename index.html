@@ -459,7 +459,7 @@
       }
     });
 
-    loginForm.addEventListener('submit', async e => {
+loginForm.addEventListener('submit', async e => {
       e.preventDefault();
       errEl.style.display = 'none';
       loginBtn.textContent = '...';
@@ -467,13 +467,17 @@
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('pass').value;
 
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
       loginBtn.textContent = 'Login';
       if (error) {
         errEl.textContent = error.message || 'Invalid login';
         errEl.style.display = 'block';
-      } else {
+      } else if (data && data.session) {
         document.getElementById('pass').value = '';
+        showVault();
+      } else {
+        errEl.textContent = 'no session returned — check if user is auto-confirmed in supabase';
+        errEl.style.display = 'block';
       }
     });
 
