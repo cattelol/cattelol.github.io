@@ -4,14 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vault</title>
-  <link rel="icon" type="image/png" href="Favicon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background-color: #000000;
       color: #ffffff;
@@ -31,15 +27,7 @@
       flex-direction: column;
       gap: 8px;
     }
-
-    .brand {
-      font-size: 1.5rem;
-      font-weight: bold;
-      margin-bottom: 8px;
-      padding-left: 4px;
-      user-select: none;
-    }
-
+    .brand { font-size: 1.5rem; font-weight: bold; margin-bottom: 8px; padding-left: 4px; user-select: none; }
     .search-input {
       width: 100%;
       background-color: #262626;
@@ -53,15 +41,8 @@
       outline: none;
       margin-bottom: 4px;
     }
-
-    .search-input::placeholder {
-      color: #888888;
-    }
-
-    .search-input:focus {
-      border-color: #888888;
-    }
-
+    .search-input::placeholder { color: #888888; }
+    .search-input:focus { border-color: #888888; }
     .section-label {
       font-size: 0.72rem;
       color: #777777;
@@ -71,7 +52,6 @@
       margin-bottom: 2px;
       padding-left: 4px;
     }
-
     .btn {
       width: 100%;
       padding: 7px 12px;
@@ -86,62 +66,17 @@
       text-align: left;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-
-    .btn:hover {
-      color: #ffffff;
-      background: linear-gradient(to bottom, #7d7d7d 0%, #363636 55%, #0a0a0a 100%);
-    }
-
-    .btn:active {
-      background: linear-gradient(to bottom, #000000 0%, #333333 100%);
-    }
-
-    .filter-btn {
-      background: #1a1a1a;
-      border: 1px solid #333333;
-      color: #999999;
-      box-shadow: none;
-      font-weight: normal;
-    }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      background: #2b2b2b;
-      color: #ffffff;
-      border-color: #666666;
-    }
-
-    .backup-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .backup-row .btn {
-      text-align: center;
-      padding: 7px 6px;
-      font-size: 0.78rem;
-    }
-
-    .logout {
-      margin-top: auto;
-      text-align: center;
-      text-decoration: none;
-      display: block;
-    }
+    .btn:hover { color: #ffffff; background: linear-gradient(to bottom, #7d7d7d 0%, #363636 55%, #0a0a0a 100%); }
+    .btn:active { background: linear-gradient(to bottom, #000000 0%, #333333 100%); }
+    .filter-btn { background: #1a1a1a; border: 1px solid #333333; color: #999999; box-shadow: none; font-weight: normal; }
+    .filter-btn.active, .filter-btn:hover { background: #2b2b2b; color: #ffffff; border-color: #666666; }
+    .backup-row { display: flex; gap: 6px; }
+    .backup-row .btn { text-align: center; padding: 7px 6px; font-size: 0.78rem; }
+    .logout { margin-top: auto; text-align: center; }
 
     /* main grid area */
-    .main {
-      flex: 1;
-      padding: 28px;
-      overflow-y: auto;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 18px;
-    }
-
+    .main { flex: 1; padding: 28px; overflow-y: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
     .card {
       background: linear-gradient(to bottom, #d6d6d6 0%, #f2f2f2 60%, #ffffff 100%);
       color: #111111;
@@ -153,86 +88,18 @@
       min-height: 150px;
       border: 2px solid transparent;
     }
-
-    .card.pinned {
-      border-color: #888888;
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-    }
-
-    .tag {
-      background: #333333;
-      color: #ffffff;
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-weight: bold;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .act-btn {
-      background: none;
-      border: none;
-      color: #555555;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 0.75rem;
-      font-family: inherit;
-    }
-
-    .act-btn:hover {
-      color: #000000;
-    }
-
-    .act-btn.pinned-active {
-      color: #000000;
-      text-decoration: underline;
-    }
-
-    .act-btn.del:hover {
-      color: #cc0000;
-    }
-
-    .card-title {
-      font-weight: bold;
-      font-size: 1rem;
-      word-break: break-word;
-    }
-
-    .card-body {
-      font-size: 0.88rem;
-      line-height: 1.4;
-      color: #222222;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-
-    .card-body a {
-      color: #000000;
-      font-weight: bold;
-      text-decoration: underline;
-    }
-
-    .card-img {
-      width: 100%;
-      max-height: 180px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid #999999;
-      cursor: zoom-in;
-    }
-
+    .card.pinned { border-color: #888888; box-shadow: 0 0 12px rgba(255, 255, 255, 0.15); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; }
+    .tag { background: #333333; color: #ffffff; padding: 2px 8px; border-radius: 5px; font-weight: bold; }
+    .card-actions { display: flex; gap: 6px; align-items: center; }
+    .act-btn { background: none; border: none; color: #555555; font-weight: bold; cursor: pointer; font-size: 0.75rem; font-family: inherit; }
+    .act-btn:hover { color: #000000; }
+    .act-btn.pinned-active { color: #000000; text-decoration: underline; }
+    .act-btn.del:hover { color: #cc0000; }
+    .card-title { font-weight: bold; font-size: 1rem; word-break: break-word; }
+    .card-body { font-size: 0.88rem; line-height: 1.4; color: #222222; word-break: break-word; white-space: pre-wrap; }
+    .card-body a { color: #000000; font-weight: bold; text-decoration: underline; }
+    .card-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #999999; cursor: zoom-in; }
     .code-box {
       background: #141414;
       color: #e6e6e6;
@@ -245,14 +112,7 @@
       max-height: 180px;
       white-space: pre;
     }
-
-    .empty {
-      color: #555555;
-      font-size: 0.95rem;
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 60px 0;
-    }
+    .empty { color: #555555; font-size: 0.95rem; grid-column: 1 / -1; text-align: center; padding: 60px 0; }
 
     /* popup modal */
     .modal-bg {
@@ -265,11 +125,7 @@
       padding: 20px;
       z-index: 10;
     }
-
-    .modal-bg.open {
-      display: flex;
-    }
-
+    .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
       max-width: 420px;
@@ -278,21 +134,9 @@
       border-radius: 20px;
       padding: 26px 30px;
     }
-
-    .modal h2 {
-      font-size: 1.25rem;
-      margin-bottom: 14px;
-    }
-
-    .modal label {
-      display: block;
-      font-size: 0.88rem;
-      margin-bottom: 4px;
-    }
-
-    .modal input,
-    .modal textarea,
-    .modal select {
+    .modal h2 { font-size: 1.25rem; margin-bottom: 14px; }
+    .modal label { display: block; font-size: 0.88rem; margin-bottom: 4px; }
+    .modal input, .modal textarea, .modal select {
       width: 100%;
       background-color: #333333;
       color: #ffffff;
@@ -305,64 +149,17 @@
       margin-bottom: 12px;
       outline: none;
     }
-
-    .modal textarea {
-      min-height: 95px;
-      resize: vertical;
-    }
-
-    .modal textarea.mono,
-    .modal input.mono {
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.85rem;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .modal-actions .btn {
-      text-align: center;
-    }
+    .modal textarea { min-height: 95px; resize: vertical; }
+    .modal textarea.mono, .modal input.mono { font-family: "Courier New", Courier, monospace; font-size: 0.85rem; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
+    .modal-actions .btn { text-align: center; }
 
     /* color previewer tool */
-    .color-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .color-row input[type="text"] {
-      margin-bottom: 0;
-      flex: 1;
-    }
-
-    .color-row input[type="color"] {
-      width: 48px;
-      height: 36px;
-      padding: 2px;
-      margin-bottom: 0;
-      cursor: pointer;
-    }
-
-    .color-preview {
-      width: 100%;
-      height: 130px;
-      border-radius: 12px;
-      border: 2px solid #555555;
-      margin-bottom: 10px;
-      background-color: #ffd700;
-    }
-
-    .color-info {
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.82rem;
-      color: #333333;
-      margin-bottom: 12px;
-    }
+    .color-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .color-row input[type="text"] { margin-bottom: 0; flex: 1; }
+    .color-row input[type="color"] { width: 48px; height: 36px; padding: 2px; margin-bottom: 0; cursor: pointer; }
+    .color-preview { width: 100%; height: 130px; border-radius: 12px; border: 2px solid #555555; margin-bottom: 10px; background-color: #ffd700; }
+    .color-info { font-family: "Courier New", Courier, monospace; font-size: 0.82rem; color: #333333; margin-bottom: 12px; }
 
     /* image lightbox */
     .lightbox {
@@ -376,18 +173,8 @@
       cursor: zoom-out;
       z-index: 20;
     }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox img {
-      max-width: 92vw;
-      max-height: 90vh;
-      border-radius: 10px;
-      border: 2px solid #444444;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
-    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 10px; border: 2px solid #444444; box-shadow: 0 0 30px rgba(0, 0, 0, 0.8); }
   </style>
 </head>
 <body>
@@ -409,9 +196,9 @@
     <button class="btn filter-btn" data-filter="code">Code</button>
 
     <div class="section-label">Tools</div>
-    <button class="btn" onclick="openRobloxModal()">&gt; Subplace Joiner</button>
+    <button class="btn" onclick="openRobloxModal()">&gt; Roblox Joiner</button>
     <button class="btn" onclick="openCodecModal()">&gt; Encoder / Decoder</button>
-    <button class="btn" onclick="openColorModal()">&gt; Hex Color Preview</button>
+    <button class="btn" onclick="openColorModal()">&gt; Color Swatch</button>
 
     <div class="section-label">Backup</div>
     <div class="backup-row">
@@ -420,11 +207,11 @@
     </div>
     <input type="file" id="importFile" accept=".json" style="display:none">
 
-    <a href="index.html" class="btn logout">Logout</a>
+    <button class="btn logout" onclick="logout()">Logout</button>
   </aside>
 
   <main class="main">
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><div class="empty">loading vault...</div></div>
   </main>
 
   <!-- create / edit item modal -->
@@ -519,6 +306,10 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://lulnjpvkkrdkmhtxvaaw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_4r0bo5DqYWVxYt4VvYw27Q_wuo77jhy';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const grid = document.getElementById('grid');
     const searchInput = document.getElementById('searchInput');
     const modalBg = document.getElementById('modalBg');
@@ -548,18 +339,43 @@
     const colorPreview = document.getElementById('colorPreview');
     const colorInfo = document.getElementById('colorInfo');
 
-    let items = JSON.parse(localStorage.getItem('vault_items') || '[]');
+    let items = [];
     let currentFilter = 'all';
     let searchQuery = '';
     let modalType = 'text';
     let editingId = null;
 
-    function save() {
-      localStorage.setItem('vault_items', JSON.stringify(items));
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        window.location.href = 'index.html';
+        return;
+      }
+      await loadItems();
     }
 
+    async function loadItems() {
+      const { data, error } = await sb
+        .from('vault_items')
+        .select('*')
+        .order('pinned', { ascending: false })
+        .order('id', { ascending: false });
+
+      if (error) {
+        grid.innerHTML = '<div class="empty">error loading vault: ' + escapeHtml(error.message) + '</div>';
+        return;
+      }
+      items = data || [];
+      render();
+    }
+
+    window.logout = async function() {
+      await sb.auth.signOut();
+      window.location.href = 'index.html';
+    };
+
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
+      return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
@@ -625,24 +441,15 @@
       robloxModalBg.classList.add('open');
       placeIdInput.focus();
     };
-
-    window.closeRobloxModal = function() {
-      robloxModalBg.classList.remove('open');
-    };
-
-    robloxModalBg.addEventListener('click', e => {
-      if (e.target === robloxModalBg) closeRobloxModal();
-    });
-
+    window.closeRobloxModal = function() { robloxModalBg.classList.remove('open'); };
+    robloxModalBg.addEventListener('click', e => { if (e.target === robloxModalBg) closeRobloxModal(); });
     robloxForm.addEventListener('submit', e => {
       e.preventDefault();
       const placeId = placeIdInput.value.trim();
       const jobId = jobIdInput.value.trim();
       if (!placeId) return;
-
       let uri = `roblox://experiences/start?placeId=${encodeURIComponent(placeId)}`;
       if (jobId) uri += `&gameInstanceId=${encodeURIComponent(jobId)}`;
-
       window.location.href = uri;
       closeRobloxModal();
     });
@@ -654,45 +461,27 @@
       codecModalBg.classList.add('open');
       codecInput.focus();
     };
-
-    window.closeCodecModal = function() {
-      codecModalBg.classList.remove('open');
-    };
-
-    codecModalBg.addEventListener('click', e => {
-      if (e.target === codecModalBg) closeCodecModal();
-    });
-
+    window.closeCodecModal = function() { codecModalBg.classList.remove('open'); };
+    codecModalBg.addEventListener('click', e => { if (e.target === codecModalBg) closeCodecModal(); });
     window.runCodec = function(mode) {
       const fmt = codecFormat.value;
       const val = codecInput.value;
-
       try {
         if (fmt === 'base64') {
           codecOutput.value = mode === 'encode'
             ? btoa(unescape(encodeURIComponent(val)))
             : decodeURIComponent(escape(atob(val.trim())));
         } else if (fmt === 'binary') {
-          if (mode === 'encode') {
-            codecOutput.value = Array.from(val)
-              .map(c => c.charCodeAt(0).toString(2).padStart(8, '0'))
-              .join(' ');
-          } else {
-            codecOutput.value = val.trim().split(/\s+/)
-              .map(b => String.fromCharCode(parseInt(b, 2)))
-              .join('');
-          }
+          codecOutput.value = mode === 'encode'
+            ? Array.from(val).map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ')
+            : val.trim().split(/\s+/).map(b => String.fromCharCode(parseInt(b, 2))).join('');
         } else if (fmt === 'hex') {
           if (mode === 'encode') {
-            codecOutput.value = Array.from(val)
-              .map(c => c.charCodeAt(0).toString(16).padStart(2, '0'))
-              .join(' ');
+            codecOutput.value = Array.from(val).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join(' ');
           } else {
             const clean = val.replace(/\s+/g, '');
             let out = '';
-            for (let i = 0; i < clean.length; i += 2) {
-              out += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
-            }
+            for (let i = 0; i < clean.length; i += 2) out += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
             codecOutput.value = out;
           }
         } else if (fmt === 'rot13') {
@@ -705,7 +494,6 @@
         codecOutput.value = 'error: invalid input for ' + fmt;
       }
     };
-
     window.copyCodecOutput = function(btn) {
       if (!codecOutput.value) return;
       navigator.clipboard.writeText(codecOutput.value).then(() => {
@@ -719,13 +507,9 @@
     function updateColorTool(raw) {
       let clean = raw.trim();
       if (!clean.startsWith('#')) clean = '#' + clean;
-
       let fullHex = null;
-      if (/^#[0-9a-fA-F]{6}$/.test(clean)) {
-        fullHex = clean;
-      } else if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
-        fullHex = '#' + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3];
-      }
+      if (/^#[0-9a-fA-F]{6}$/.test(clean)) fullHex = clean;
+      else if (/^#[0-9a-fA-F]{3}$/.test(clean)) fullHex = '#' + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3];
 
       if (fullHex) {
         colorPreview.style.backgroundColor = fullHex;
@@ -738,27 +522,11 @@
         colorInfo.textContent = 'invalid hex code';
       }
     }
-
     hexInput.addEventListener('input', e => updateColorTool(e.target.value));
-    colorPicker.addEventListener('input', e => {
-      hexInput.value = e.target.value;
-      updateColorTool(e.target.value);
-    });
-
-    window.openColorModal = function() {
-      colorModalBg.classList.add('open');
-      hexInput.focus();
-      hexInput.select();
-    };
-
-    window.closeColorModal = function() {
-      colorModalBg.classList.remove('open');
-    };
-
-    colorModalBg.addEventListener('click', e => {
-      if (e.target === colorModalBg) closeColorModal();
-    });
-
+    colorPicker.addEventListener('input', e => { hexInput.value = e.target.value; updateColorTool(e.target.value); });
+    window.openColorModal = function() { colorModalBg.classList.add('open'); hexInput.focus(); hexInput.select(); };
+    window.closeColorModal = function() { colorModalBg.classList.remove('open'); };
+    colorModalBg.addEventListener('click', e => { if (e.target === colorModalBg) closeColorModal(); });
     window.copyHex = function(btn) {
       let val = hexInput.value.trim();
       if (!val.startsWith('#')) val = '#' + val;
@@ -776,11 +544,7 @@
       lightboxImg.src = item.content;
       lightbox.classList.add('open');
     };
-
-    window.closeLightbox = function() {
-      lightbox.classList.remove('open');
-      lightboxImg.src = '';
-    };
+    window.closeLightbox = function() { lightbox.classList.remove('open'); lightboxImg.src = ''; };
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -792,13 +556,13 @@
       }
     });
 
-    /* card actions */
-    window.togglePin = function(id) {
+    /* cloud card actions */
+    window.togglePin = async function(id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
-      item.pinned = !item.pinned;
-      save();
-      render();
+      const newPin = !item.pinned;
+      const { error } = await sb.from('vault_items').update({ pinned: newPin }).eq('id', id);
+      if (!error) await loadItems();
     };
 
     window.copyItem = function(id, btn) {
@@ -811,10 +575,9 @@
       });
     };
 
-    window.deleteItem = function(id) {
-      items = items.filter(i => i.id !== id);
-      save();
-      render();
+    window.deleteItem = async function(id) {
+      const { error } = await sb.from('vault_items').delete().eq('id', id);
+      if (!error) await loadItems();
     };
 
     window.exportData = function() {
@@ -831,13 +594,19 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = async ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed)) {
-            items = parsed;
-            save();
-            render();
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const rows = parsed.map(i => ({
+              type: i.type || 'text',
+              title: i.title || '',
+              content: i.content || '',
+              pinned: !!i.pinned
+            }));
+            const { error } = await sb.from('vault_items').insert(rows);
+            if (error) alert('import failed: ' + error.message);
+            else await loadItems();
           } else {
             alert('invalid backup file');
           }
@@ -849,30 +618,19 @@
       reader.readAsText(file);
     });
 
-    itemForm.addEventListener('submit', e => {
+    itemForm.addEventListener('submit', async e => {
       e.preventDefault();
       const title = titleInput.value.trim();
       const content = contentInput.value.trim();
 
       if (editingId !== null) {
-        const item = items.find(i => i.id === editingId);
-        if (item) {
-          item.title = title;
-          item.content = content;
-        }
+        await sb.from('vault_items').update({ title, content }).eq('id', editingId);
       } else {
-        items.unshift({
-          id: Date.now(),
-          type: modalType,
-          title,
-          content,
-          pinned: false
-        });
+        await sb.from('vault_items').insert({ type: modalType, title, content, pinned: false });
       }
 
-      save();
       closeModal();
-      render();
+      await loadItems();
     });
 
     searchInput.addEventListener('input', e => {
@@ -939,7 +697,7 @@
       }).join('');
     }
 
-    render();
+    init();
   </script>
 </body>
 </html>
