@@ -152,15 +152,17 @@
       border: 2px solid transparent;
     }
     .card.pinned { border-color: #888888; box-shadow: 0 0 12px rgba(255, 255, 255, 0.15); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; flex-wrap: wrap; }
     .tag { background: #333333; color: #ffffff; padding: 2px 8px; border-radius: 5px; font-weight: bold; }
-    .card-actions { display: flex; gap: 6px; align-items: center; }
+    .card-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .act-btn { background: none; border: none; color: #555555; font-weight: bold; cursor: pointer; font-size: 0.75rem; font-family: inherit; }
     .act-btn:hover { color: #000000; }
-    .act-btn.pinned-active { color: #000000; text-decoration: underline; }
+    .act-btn.pinned-active, .act-btn.blurred-active { color: #000000; text-decoration: underline; }
     .act-btn.del:hover { color: #cc0000; }
     .card-title { font-weight: bold; font-size: 1rem; word-break: break-word; }
-    .card-body { font-size: 0.88rem; line-height: 1.4; color: #222222; word-break: break-word; white-space: pre-wrap; }
+    .card-body { font-size: 0.88rem; line-height: 1.4; color: #222222; word-break: break-word; white-space: pre-wrap; transition: filter 0.15s ease; }
+    .card-body.blurred { filter: blur(8px); user-select: none; cursor: pointer; }
+    .card-body.blurred.peek { filter: none; user-select: text; }
     .card-body a { color: #000000; font-weight: bold; text-decoration: underline; }
     .card-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #999999; cursor: zoom-in; }
     .code-box {
@@ -214,6 +216,8 @@
     }
     .modal textarea { min-height: 95px; resize: vertical; }
     .modal textarea.mono, .modal input.mono { font-family: "Courier New", Courier, monospace; font-size: 0.85rem; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; cursor: pointer; font-size: 0.88rem; }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
     .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
     .modal-actions .btn { text-align: center; }
 
@@ -310,6 +314,11 @@
 
         <label for="contentInput" id="contentLabel">Content</label>
         <textarea id="contentInput" required></textarea>
+
+        <label class="check-row">
+          <input type="checkbox" id="blurInput">
+          <span>Blur content by default</span>
+        </label>
 
         <div class="modal-actions">
           <button type="submit" class="btn">Save</button>
@@ -409,6 +418,7 @@
     const contentLabel = document.getElementById('contentLabel');
     const titleInput = document.getElementById('titleInput');
     const contentInput = document.getElementById('contentInput');
+    const blurInput = document.getElementById('blurInput');
     const itemForm = document.getElementById('itemForm');
     const filterBtns = document.querySelectorAll('.filter-btn');
     const importFile = document.getElementById('importFile');
@@ -537,6 +547,7 @@
       modalType = type;
       titleInput.value = '';
       contentInput.value = '';
+      blurInput.checked = false;
       setupModalLabels(type, false);
       modalBg.classList.add('open');
       titleInput.focus();
@@ -549,6 +560,7 @@
       modalType = item.type;
       titleInput.value = item.title || '';
       contentInput.value = item.content || '';
+      blurInput.checked = !!item.blurred;
       setupModalLabels(item.type, true);
       modalBg.classList.add('open');
       contentInput.focus();
@@ -689,9 +701,21 @@
     window.togglePin = async function(id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
-      const newPin = !item.pinned;
-      const { error } = await sb.from('vault_items').update({ pinned: newPin }).eq('id', id);
+      const { error } = await sb.from('vault_items').update({ pinned: !item.pinned }).eq('id', id);
       if (!error) await loadItems();
+    };
+
+    window.toggleBlur = async function(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const { error } = await sb.from('vault_items').update({ blurred: !item.blurred }).eq('id', id);
+      if (!error) await loadItems();
+    };
+
+    window.peekCard = function(el) {
+      if (el.classList.contains('blurred')) {
+        el.classList.toggle('peek');
+      }
     };
 
     window.copyItem = function(id, btn) {
@@ -731,7 +755,8 @@
               type: i.type || 'text',
               title: i.title || '',
               content: i.content || '',
-              pinned: !!i.pinned
+              pinned: !!i.pinned,
+              blurred: !!i.blurred
             }));
             const { error } = await sb.from('vault_items').insert(rows);
             if (error) alert('import failed: ' + error.message);
@@ -751,11 +776,12 @@
       e.preventDefault();
       const title = titleInput.value.trim();
       const content = contentInput.value.trim();
+      const blurred = blurInput.checked;
 
       if (editingId !== null) {
-        await sb.from('vault_items').update({ title, content }).eq('id', editingId);
+        await sb.from('vault_items').update({ title, content, blurred }).eq('id', editingId);
       } else {
-        await sb.from('vault_items').insert({ type: modalType, title, content, pinned: false });
+        await sb.from('vault_items').insert({ type: modalType, title, content, pinned: false, blurred });
       }
 
       closeModal();
@@ -801,7 +827,7 @@
           const href = item.content.startsWith('http') ? safeContent : 'https://' + safeContent;
           body = `<a href="${href}" target="_blank" rel="noopener">${safeContent}</a>`;
         } else if (item.type === 'image') {
-          body = `<img src="${safeContent}" class="card-img" alt="stashed image" onclick="openLightbox(${item.id})">`;
+          body = `<img src="${safeContent}" class="card-img" alt="stashed image" onclick="if(!this.parentElement.classList.contains('blurred') || this.parentElement.classList.contains('peek')) openLightbox(${item.id})">`;
         } else if (item.type === 'code') {
           body = `<div class="code-box">${safeContent}</div>`;
         } else {
@@ -814,13 +840,14 @@
               <span class="tag">${item.type}</span>
               <div class="card-actions">
                 <button class="act-btn ${item.pinned ? 'pinned-active' : ''}" onclick="togglePin(${item.id})">${item.pinned ? '[unpin]' : '[pin]'}</button>
+                <button class="act-btn ${item.blurred ? 'blurred-active' : ''}" onclick="toggleBlur(${item.id})">${item.blurred ? '[unblur]' : '[blur]'}</button>
                 <button class="act-btn" onclick="copyItem(${item.id}, this)">[copy]</button>
                 <button class="act-btn" onclick="editItem(${item.id})">[edit]</button>
                 <button class="act-btn del" onclick="deleteItem(${item.id})">[x]</button>
               </div>
             </div>
             ${safeTitle ? `<div class="card-title">${safeTitle}</div>` : ''}
-            <div class="card-body">${body}</div>
+            <div class="card-body ${item.blurred ? 'blurred' : ''}" onclick="peekCard(this)" title="${item.blurred ? 'click to peek' : ''}">${body}</div>
           </div>
         `;
       }).join('');
